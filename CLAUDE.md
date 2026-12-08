@@ -32,8 +32,8 @@ docker buildx imagetools inspect docker.io/library/postgres:18-alpine --format '
 - `apk add pgbackrest` pulls Alpine's `postgresql` into `/usr/bin`. The build asserts
   `postgres` still resolves to `/usr/local/bin`.
 - `pgbackrest~2.60` fails the build if Alpine moves to another minor: that is a
-  deliberate prompt to review and bump it. `patroni[etcd3,psycopg3]~=4.1` accepts any
-  later 4.x; the smoke test only requires 4.x.
+  deliberate prompt to review and bump it. `patroni[etcd3,psycopg3]~=4.1.0` accepts
+  4.1.x only; moving to a new minor is a deliberate change.
 
 ## Tests
 

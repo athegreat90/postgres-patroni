@@ -29,7 +29,7 @@ RUN set -eux; \
     apk upgrade --no-cache; \
     apk add --no-cache "pgbackrest~2.60" python3 su-exec tini; \
     python3 -m venv /opt/patroni; \
-    /opt/patroni/bin/pip install --no-cache-dir "patroni[etcd3,psycopg3]~=4.1"; \
+    /opt/patroni/bin/pip install --no-cache-dir "patroni[etcd3,psycopg3]~=4.1.0"; \
     /opt/patroni/bin/pip uninstall -y pip; \
     rm -f /usr/local/bin/gosu
 

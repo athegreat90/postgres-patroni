@@ -1,0 +1,8 @@
+#!/bin/sh
+# Stand-in for tianon/gosu, built on `su-exec` (same interface:
+# gosu user[:group] command [args...]).
+#
+# The upstream postgres image ships gosu as a Go binary whose bundled standard library
+# gets flagged by vulnerability scanners. This image runs as `postgres` and never calls
+# it; the wrapper only keeps the path working for anything that expects it.
+exec su-exec "$@"

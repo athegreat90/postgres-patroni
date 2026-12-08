@@ -111,7 +111,8 @@ jobs:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
 
       # Native build, loaded into the local daemon so the tests run on real
-      # hardware for this architecture.
+      # hardware for this architecture. No cache is imported from earlier runs:
+      # the package-install layer must pick up current Alpine and PyPI releases.
       - name: Build ${{ matrix.series }} ${{ matrix.platform }} for testing
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
@@ -119,8 +120,6 @@ jobs:
           platforms: ${{ matrix.platform }}
           load: true
           tags: postgres-patroni:test
-          cache-from: type=gha,scope=${{ matrix.series }}-${{ matrix.arch }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.series }}-${{ matrix.arch }}
           build-args: |
             BASE_IMAGE=${{ matrix.base_ref }}@${{ matrix.base_digest }}
             BASE_IMAGE_REF=${{ matrix.base_ref }}
@@ -160,7 +159,7 @@ jobs:
       - name: Full-outage recovery test on ${{ matrix.arch }}
         run: ./test/outage-recover-test.sh postgres-patroni:test
 
-      # Second call is a cache hit; it only re-exports and pushes.
+      # Reuses the builder's local cache, so it pushes the layers just tested.
       - name: Build and push by digest
         id: push
         if: github.event_name != 'pull_request'
@@ -169,7 +168,6 @@ jobs:
           context: .
           platforms: ${{ matrix.platform }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha,scope=${{ matrix.series }}-${{ matrix.arch }}
           provenance: mode=max
           sbom: true
           outputs: >-

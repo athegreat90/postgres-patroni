@@ -50,6 +50,8 @@ and one `{ref, digest, note}` per series. CI passes `BASE_IMAGE=<ref>@<digest>`.
   and provenance, merge the manifest, attest. Tags: `<series>`, `<version>`,
   `<version>-<timestamp>`, `latest` (default series), `sha-<sha>-<series>`. Pull
   requests build and test only.
+  No layer cache crosses runs, so every build installs current packages; the push step
+  reuses the builder's local cache from the tested build.
 - `base-image-watch.yml`: daily; bumps moved digests, commits, and calls `build.yml`.
   New Patroni releases alone do not trigger a rebuild.
 - `security.yml`: shellcheck, hadolint, actionlint, gitleaks, Trivy (fixable CRITICAL

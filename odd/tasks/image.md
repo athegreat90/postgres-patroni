@@ -14,6 +14,8 @@ GitHub repository creation, push or image publishing without the owner's go-ahea
 - [x] T1 image and cluster tests (smoke, replica clone, failover, full outage): 62e7d35.
 - [x] T2 CI: build, base-image watch, security, Dependabot: 7645cc4.
 - [x] T3 README, SECURITY, CLAUDE: the commit that adds this file.
+- [x] T5 review follow-ups: PGDATA guard 3fb3e63 (RED then GREEN in the smoke test), no
+  cross-run layer cache c7affde, checked-out revision ac3ab22, rebuild retry 81e0dea.
 - [ ] T4 create the GitHub repository, push, open the PR, confirm CI (owner-gated).
 
 ## Acceptance and evidence (local, amd64 only)

@@ -53,6 +53,8 @@ and one `{ref, digest, note}` per series. CI passes `BASE_IMAGE=<ref>@<digest>`.
   No layer cache crosses runs, so every build installs current packages; the push step
   reuses the builder's local cache from the tested build.
 - `base-image-watch.yml`: daily; bumps moved digests, commits, and calls `build.yml`.
+  It also calls it when the published `:<series>` image's `base.digest` label differs
+  from the pin, which retries a failed build.
   New Patroni releases alone do not trigger a rebuild.
 - `security.yml`: shellcheck, hadolint, actionlint, gitleaks, Trivy (fixable CRITICAL
   fails). Scanner images are pinned by digest and bumped by hand.

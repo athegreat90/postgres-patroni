@@ -44,10 +44,16 @@ jobs:
       matrix: ${{ steps.plan.outputs.matrix }}
       series_list: ${{ steps.plan.outputs.series_list }}
       default_series: ${{ steps.plan.outputs.default_series }}
+      revision: ${{ steps.revision.outputs.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ inputs.ref }}
+
+      # The commit actually checked out; with inputs.ref it differs from github.sha.
+      - name: Resolve the checked-out commit
+        id: revision
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Plan series x arch matrix
         id: plan
@@ -93,7 +99,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ needs.setup.outputs.revision }}
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
 
@@ -109,6 +115,8 @@ jobs:
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          labels: |
+            org.opencontainers.image.revision=${{ needs.setup.outputs.revision }}
 
       # Native build, loaded into the local daemon so the tests run on real
       # hardware for this architecture. No cache is imported from earlier runs:
@@ -125,7 +133,7 @@ jobs:
             BASE_IMAGE_REF=${{ matrix.base_ref }}
             BASE_IMAGE_DIGEST=${{ matrix.base_digest }}
             BUILD_DATE=${{ github.event.repository.updated_at }}
-            VCS_REF=${{ github.sha }}
+            VCS_REF=${{ needs.setup.outputs.revision }}
 
       - name: Detect PostgreSQL, Patroni and pgBackRest versions
         id: version
@@ -181,7 +189,7 @@ jobs:
             BASE_IMAGE_REF=${{ matrix.base_ref }}
             BASE_IMAGE_DIGEST=${{ matrix.base_digest }}
             BUILD_DATE=${{ github.event.repository.updated_at }}
-            VCS_REF=${{ github.sha }}
+            VCS_REF=${{ needs.setup.outputs.revision }}
 
       - name: Export digest
         if: github.event_name != 'pull_request'
@@ -275,9 +283,13 @@ jobs:
             type=raw,value=${{ steps.ver.outputs.full }}
             type=raw,value=${{ steps.ver.outputs.full }}-{{date 'YYYYMMDD-HHmmss'}}
             type=raw,value=latest,enable=${{ matrix.series == needs.setup.outputs.default_series }}
-            type=raw,value=sha-${{ github.sha }}-${{ matrix.series }}
+            type=raw,value=sha-${{ needs.setup.outputs.revision }}-${{ matrix.series }}
           labels: |
             org.opencontainers.image.version=${{ steps.ver.outputs.full }}
+            org.opencontainers.image.revision=${{ needs.setup.outputs.revision }}
+          annotations: |
+            org.opencontainers.image.version=${{ steps.ver.outputs.full }}
+            org.opencontainers.image.revision=${{ needs.setup.outputs.revision }}
 
       - name: Create multi-arch manifest
         id: index

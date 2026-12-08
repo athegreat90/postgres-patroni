@@ -16,6 +16,21 @@ out="$(timeout 60 docker run --rm -v "${ID}-ro:/var/lib/postgresql:ro" "$IMAGE" 
   && fail "started with a read-only data mount"
 grep -q 'not writable' <<< "$out" || fail "unclear error with a read-only data mount: $out"
 
+# A PGDATA that resolves outside the checked mount (directly, through "..", or through
+# a symlink) would put the database on the container's throwaway filesystem.
+VOLUMES+=("${ID}-guard")
+docker volume create "${ID}-guard" >/dev/null
+docker run --rm -v "${ID}-guard:/var/lib/postgresql" "$IMAGE" ln -s /tmp /var/lib/postgresql/escape
+echo '{}' > "${WORK}/guard.yml"
+chmod 0644 "${WORK}/guard.yml"
+NODES+=(guard)
+for dir in /tmp/outside /var/lib/postgresql/../outside /var/lib/postgresql/escape/data /var/lib/postgresql; do
+  out="$(timeout 60 docker run --rm --name "${ID}-guard" -e PGDATA="$dir" \
+    -v "${ID}-guard:/var/lib/postgresql" -v "${WORK}/guard.yml:/etc/patroni.yml:ro" "$IMAGE" 2>&1)" \
+    && fail "started with PGDATA=$dir"
+  grep -q 'is not inside the data mount' <<< "$out" || fail "PGDATA=$dir was not refused: $out"
+done
+
 log "2/4 single node becomes a healthy leader"
 start_etcd
 start_node n1

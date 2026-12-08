@@ -88,6 +88,7 @@ The container refuses to start, with a `[patroni-entrypoint] ERROR` line, when:
 - the data mount is missing (including the anonymous volume Docker creates when you
   forget `-v`);
 - the data mount is not writable (for a host directory: `chown 70:70` it);
+- `PGDATA` does not resolve (symlinks and `..` included) to a path inside the data mount;
 - the config file is missing or unreadable.
 
 **Config file permissions.** It holds passwords: keep it out of version control and

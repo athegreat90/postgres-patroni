@@ -30,6 +30,11 @@ fi
 [ -f "${config}" ] && [ -r "${config}" ] \
   || fail "Patroni config ${config} is missing or not readable by uid $(id -u)"
 
+# Symlinks and ".." are resolved first, so the data cannot leave the checked mount.
+resolved="$(/opt/patroni/bin/python -c 'import os, sys; print(os.path.realpath(sys.argv[1]))' "${PGDATA}")"
+[[ "${resolved}" == "${data_mount}"/* ]] \
+  || fail "PGDATA ${PGDATA} (resolves to ${resolved}) is not inside the data mount ${data_mount}"
+
 mkdir -p "$(dirname "${PGDATA}")" || fail "cannot create $(dirname "${PGDATA}")"
 
 # The image owns these two locations; they override the config file so data always
